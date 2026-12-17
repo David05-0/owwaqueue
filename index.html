@@ -92,7 +92,15 @@ body.tv{background:radial-gradient(circle at 30% 20%,#17449c,var(--deep) 70%);co
 <script>
 // Paste your Firebase web config here to sync kiosk, staff and TV across devices.
 // Left as null, data stays in this browser only (good for testing).
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+ apiKey:"AIzaSyCTvwgJYzYk5tCcIVbc_D2mlTzmcLM9vzQ",
+ authDomain:"owwa-queue.firebaseapp.com",
+ databaseURL:"https://owwa-queue-default-rtdb.firebaseio.com",
+ projectId:"owwa-queue",
+ storageBucket:"owwa-queue.firebasestorage.app",
+ messagingSenderId:"196313980654",
+ appId:"1:196313980654:web:edb3ac65af0e8a32ec5dff"
+};
 
 const SERVICES = {
  M:['Membership','Enrollment, renewal, verification'],
@@ -117,7 +125,7 @@ async function init(){
   await load(base+'firebase-app-compat.js'); await load(base+'firebase-database-compat.js');
   firebase.initializeApp(FIREBASE_CONFIG);
   db=firebase.database().ref('owwaQueue/'+DAY);
-  db.on('value',v=>{state=clean(v.val());update()});
+  db.on('value',v=>{state=clean(v.val());update()},e=>{$('app').textContent='Database access denied. Check the Realtime Database rules, then reload.'});
  } else {
   const read=()=>{try{state=clean(JSON.parse(localStorage.getItem('owwa:'+DAY)))}catch(e){}};
   read(); addEventListener('storage',()=>{read();update()});
