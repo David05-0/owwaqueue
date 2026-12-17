@@ -154,7 +154,7 @@ function kiosk(){
 function playVideo(){const v=document.querySelector('.bg');if(v){v.muted=true;v.play().catch(()=>{})}}
 function menu(){
  chosen=null; clearTimeout(idle); idle=setTimeout(kiosk,30000);
- $('app').innerHTML='<h2>Touch the service you need</h2><div class="grid">'+
+ $('app').innerHTML='<h2>Ano po ang maipaglilingkod namin? <small style="display:block;font-size:.6em;font-weight:400">Touch the service you need</small></h2><div class="grid">'+
  Object.entries(SERVICES).map(([k,[n,d]])=>`<button class="svc" data-svc="${k}"><i>${k}</i><span>${n}<small>${d}</small></span></button>`).join('')+'</div><div class="row"><button data-back>Back to start</button></div>';
 }
 function lane(k){
@@ -176,7 +176,7 @@ async function issue(prio){
  }catch(e){$('app').innerHTML='<h2>No number was issued. Please ask the front desk.</h2>';idle=setTimeout(kiosk,8000);return}
  const ahead=list().filter(x=>x.status==='waiting'&&x.svc===k&&x.id!==t.id).length;
  $('app').innerHTML=`<div class="center"><h2>Your number</h2><div class="num">${t.no}</div>
- <h2>${SERVICES[k][0]}</h2><p>${ahead} waiting in this service. Please take your ticket and watch the screen.</p>
+ <h2>${SERVICES[k][0]}</h2><p>${ahead} waiting in this service. Kunin po ang inyong ticket at abangan ang numero sa TV. Salamat po!</p>
  <div class="row" style="justify-content:center"><button class="primary" data-back>Done</button></div></div>`;
  $('print').innerHTML=`<p>OWWA</p><b>${t.no}</b><p>${SERVICES[k][0]}</p><p>${new Date().toLocaleString('en-PH')}</p><p>All OWWA services are free.</p>`;
  print(); idle=setTimeout(kiosk,8000);
@@ -235,9 +235,10 @@ function chime(){
 function say(text){
  if(!window.speechSynthesis)return;
  const u=new SpeechSynthesisUtterance(text), all=speechSynthesis.getVoices();
- const v=all.find(x=>x.lang.replace('_','-')==='en-PH')||all.find(x=>x.lang.startsWith('en'));
+ const rank=x=>{const l=x.lang.replace('_','-').toLowerCase();return (/^(fil|tl)/.test(l)?4:l==='en-ph'?3:l.startsWith('en')?1:0)*2+(/natural/i.test(x.name)?1:0)};
+ const v=[...all].sort((a,b)=>rank(b)-rank(a)).find(x=>rank(x)>1);
  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
- u.rate=.85; speechSynthesis.resume(); speechSynthesis.speak(u);
+ u.rate=.9; speechSynthesis.resume(); speechSynthesis.speak(u);
 }
 function displayLive(){
  const t=list().find(t=>t.status==='serving');
@@ -245,13 +246,13 @@ function displayLive(){
  const fresh=t&&t.called>lastCall;
  const wait=list().filter(x=>x.status==='waiting').sort((a,b)=>b.prio-a.prio||a.at-b.at);
  $('live').innerHTML=`<div class="board"><div class="hero ${fresh?'flash':''}"><h2>Now serving</h2>
- <div class="body">${t?`<div class="num">${t.no}</div><p>${SERVICES[t.svc][0]}</p>`:'<p>Please wait for your number.</p>'}</div>
- ${t?`<div class="counter">Please proceed to the counter</div>`:''}</div>
+ <div class="body">${t?`<div class="num">${t.no}</div><p>${SERVICES[t.svc][0]}</p>`:'<p>Maghintay lang po sa inyong numero.</p>'}</div>
+ ${t?`<div class="counter">Pumunta na po sa counter</div>`:''}</div>
  <div class="side"><div class="panel"><h3>Recently served</h3>${done.slice(0,4).map(x=>`<div class="line"><b>${x.no}</b><span>${SERVICES[x.svc][0]}</span></div>`).join('')}</div>
  <div class="panel"><h3>Next in line</h3><div class="next">${wait.slice(0,6).map(x=>`<b>${x.no}</b>`).join('')||'No one is waiting.'}</div></div></div></div>`;
  if(fresh){
   lastCall=t.called;
-  if(sound){audio.resume();if(window.speechSynthesis)speechSynthesis.cancel();chime();const m=`Number ${t.no.replace('P-','Priority ').split('').join(' ').replace('P r i o r i t y','Priority')}, please proceed to the counter.`;setTimeout(()=>{say(m);say(m)},900)}
+  if(sound){audio.resume();if(window.speechSynthesis)speechSynthesis.cancel();chime();const no=t.no.replace('P-','').split('').join(' '), who=t.prio?'Priority number':'Number';setTimeout(()=>{say(`Magandang araw po! ${who} ${no}. Maaari na po kayong pumunta sa counter.`);say(`Uulitin po, ${who} ${no}. Salamat po!`)},900)}
  }
 }
 
@@ -265,7 +266,7 @@ addEventListener('click',e=>{
  else if('menu' in b.dataset)menu();
  else if(b.dataset.pick)act('pick',b.dataset.pick);
  else if(b.dataset.act)act(b.dataset.act);
- else if(b.id==='snd'){sound=true;audio=new AudioContext();chime();say('Sound on');if(!window.speechSynthesis)alert('This browser has a chime but no voice. Use Chrome or Edge on a PC connected to the TV.');b.remove()}
+ else if(b.id==='snd'){sound=true;audio=new AudioContext();chime();say('Magandang araw po! Handa na po ang tunog.');if(!window.speechSynthesis)alert('This browser has a chime but no voice. Use Chrome or Edge on a PC connected to the TV.');b.remove()}
 });
 addEventListener('change',e=>{if(e.target.id==='sv'){sessionStorage.setItem('svc',$('sv').value);staffLive()}});
 addEventListener('hashchange',render);
